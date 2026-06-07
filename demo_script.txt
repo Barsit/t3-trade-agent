@@ -1,0 +1,21 @@
+# T3 Trade Agent Demo Script
+
+## Scene 1: Opening (~8.5s)
+**Action**: Open the app homepage, showcase the interface
+**Narration**: Welcome to the T3 Trade Agent demo — an AI-powered procurement assistant built on Terminal 3 blockchain identity verification.
+
+## Scene 2: Product Search (~10s)
+**Action**: Type "Find me stainless steel pipes" in the chat box, click send, wait for search results
+**Narration**: The buyer describes their procurement needs in natural language. The AI searches the product catalog and automatically matches specifications and pricing.
+
+## Scene 3: Product Selection (~8s)
+**Action**: Type "I want the first option, 5000 units", click send
+**Narration**: After selecting a product, the buyer specifies the quantity and requirements. The system automatically confirms the order details.
+
+## Scene 4: Identity Verification & Inquiry Submission (~11.5s)
+**Action**: Type "My name is John Chen, john@example.com", click send, wait for T3 signature result
+**Narration**: Once identity information is provided, the T3 Agent Dev Kit digitally signs the inquiry inside a trusted execution environment, generating an on-chain verifiable identity proof.
+
+## Scene 5: Result Showcase (~11s)
+**Action**: Showcase the T3 Verified badge and the inquiry info panel on the right
+**Narration**: The result is a procurement inquiry with blockchain-verifiable proof. Suppliers can verify its authenticity on-chain, while the buyer's private information remains fully protected.

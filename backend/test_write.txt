@@ -1,0 +1,22 @@
+import json, os, subprocess, hashlib
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, Depends, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import desc
+from sqlalchemy.orm import Session
+from dotenv import load_dotenv
+
+from database import engine, Base, get_db
+from models import Category, Product, Inquiry
+from schemas import Resp, ListResp, ProductOut, CategoryOut, InquiryOut, AgentMessage, AgentResponse
+from seed import seed
+
+load_dotenv()
+T3_API_KEY = os.getenv("T3_API_KEY", "")
+
+app = FastAPI(title="T3 Trade Agent - AI Procurement Agent")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+

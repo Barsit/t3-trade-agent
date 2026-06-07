@@ -1,0 +1,24 @@
+1
+00:00:01,000 --> 00:00:09,500
+Welcome to the T3 Trade Agent demo —
+an AI-powered procurement assistant built on Terminal 3 blockchain identity verification.
+
+2
+00:00:11,000 --> 00:00:20,800
+The buyer describes their procurement needs in natural language.
+The AI searches the product catalog and automatically matches specifications and pricing.
+
+3
+00:00:22,000 --> 00:00:29,900
+After selecting a product, the buyer specifies the quantity and requirements.
+The system automatically confirms the order details.
+
+4
+00:00:31,000 --> 00:00:42,600
+Once identity information is provided, the T3 Agent Dev Kit digitally signs the inquiry
+inside a trusted execution environment, generating an on-chain verifiable identity proof.
+
+5
+00:00:45,000 --> 00:00:56,200
+The result is a procurement inquiry with blockchain-verifiable proof.
+Suppliers can verify its authenticity on-chain, while the buyer's private information remains fully protected.

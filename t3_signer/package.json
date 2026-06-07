@@ -1,0 +1,8 @@
+{
+  "name": "t3-signer",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^3.5.0"
+  }
+}

@@ -1,0 +1,9 @@
+@echo off
+echo Starting T3 Trade Agent backend...
+cd /d D:\code\shopping\t3-trade-agent\backend
+start "T3-Backend" cmd /k "python -m uvicorn main:app --host 0.0.0.0 --port 8000"
+echo Waiting for server...
+ping -n 6 127.0.0.1 >nul
+echo Opening browser...
+start http://localhost:8000
+echo Done!
