@@ -1,107 +1,113 @@
-# T3 Trade Agent - AI Procurement Assistant
+# T3 Trade Agent — AI Procurement Assistant with Blockchain-Verified Identity
 
-![Terminal 3](https://img.shields.io/badge/Terminal3-T3N_Testnet-blue) ![Hackathon](https://img.shields.io/badge/DoraHacks-Bounty-orange)
+> **An AI-powered B2B procurement agent that turns suspicious inquiries into verifiable business credentials using Terminal 3 Agent Dev Kit.**
 
-## Overview
+## The Problem: The Trust Gap in B2B Trade
 
-An **AI Procurement Agent** built on Terminal 3's Agent Dev Kit that brings verifiable identity to B2B trade inquiries. Buyers talk to the agent in natural language to find products, and every submitted inquiry is cryptographically signed with the T3 ADK — creating a verifiable, on-chain proof of identity that suppliers can trust.
-
-## The Problem
-
-In cross-border B2B trade, **over 40% of inquiries are spam, price-shopping, or fraud**. Suppliers waste countless hours filtering fake leads, while legitimate buyers struggle to be taken seriously. There is no trust layer between "someone filled a form" and "this is a genuine buyer."
+Over 40% of cross-border B2B inquiries are spam, competitor price-fishing, or outright fraud. Suppliers waste hours filtering fake leads. Buyers worry their contact info will be abused. Real buyers and sellers miss each other — because there's no trust.
 
 ## The Solution
 
-1. **AI Agent** understands natural language procurement requests ("Find me stainless steel 304 pipes, 5000 units, FOB Shanghai")
-2. **Product Search** intelligently matches requests against the product catalog
-3. **Conversation Flow** confirms details, quantity, and buyer information
-4. **T3 ADK Signing** wraps the inquiry with verifiable identity inside a TEE
-5. **On-chain Proof** produces a DID + proof hash that suppliers can verify without seeing private buyer data
+T3 Trade Agent combines a conversational AI procurement assistant with Terminal 3's Agent Dev Kit (ADK) to create a verifiable identity layer for B2B trade.
+
+**How it works:**
+
+1. **Natural Language Procurement** — Buyers chat with the AI agent instead of filling forms: *"Find me stainless steel 304 pipes, 6m length, 5000 units, FOB Shanghai"*
+2. **Smart Product Matching** — The agent searches the product catalog, matches specs and pricing, presents options
+3. **T3 ADK Signing** — When the buyer confirms the inquiry, T3 ADK inside a Trusted Execution Environment (TEE):
+   - Signs with the buyer's T3 DID (Decentralized Identifier)
+   - Encrypts personal data (email, phone) inside TEE — suppliers see "Verified Buyer #8847", not raw data
+   - Writes signature + DID + timestamp to the on-chain audit log
+4. **Verifiable Credential** — The result is not just a form submission, but a cryptographically signed business credential that any supplier can verify on-chain
 
 ## Architecture
 
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
-│  Frontend   │────▶│   Backend    │────▶│  T3 ADK Signer  │
-│  (Vue 3)    │     │  (FastAPI)   │     │  (Node.js)      │
-└─────────────┘     └──────┬───────┘     └────────┬────────┘
-                           │                       │
-                           ▼                       ▼
-                     ┌──────────┐          ┌──────────────┐
-                     │ SQLite   │          │ T3N Testnet  │
-                     │ (Catalog │          │ (DID + Proof)│
-                     │ + Inq.)  │          └──────────────┘
-                     └──────────┘
+┌─────────────────┐     ┌──────────────────┐     ┌──────────────────┐
+│   Vue 3 +       │────▶│  FastAPI Backend  │────▶│  T3 ADK Signer   │
+│   Tailwind CSS  │     │  (Python 3.11)    │     │  (Node.js)       │
+└─────────────────┘     │                   │     │                  │
+                        │  • Agent Chat     │     │  • T3nClient     │
+                        │  • Product Search │     │  • TEE Handshake │
+                        │  • Session Mgmt  │     │  • DID Auth      │
+                        │  • SQLite DB     │     │  • Data Signing  │
+                        └──────────────────┘     └──────────────────┘
+                                                          │
+                                                          ▼
+                                                  ┌──────────────────┐
+                                                  │  T3N Testnet     │
+                                                  │  (On-chain)      │
+                                                  │  • DID Registry  │
+                                                  │  • Proof Hashes  │
+                                                  │  • Audit Trail   │
+                                                  └──────────────────┘
 ```
 
 ## Tech Stack
 
-- **Backend**: FastAPI + SQLAlchemy + SQLite
-- **Frontend**: Vue 3 + Vite + Tailwind CSS
-- **Identity**: Terminal 3 Agent Dev Kit (T3N Testnet)
-- **Environment**: Python 3.10+, Node.js 18+
+- **Frontend**: Vue 3 + Tailwind CSS (Vite build)
+- **Backend**: Python 3.11 + FastAPI + SQLAlchemy + SQLite
+- **T3 Signer**: Node.js + @terminal3/t3n-sdk v3.5
+- **Blockchain**: T3N Testnet (Ethereum-compatible)
 
 ## Quick Start
 
-### 1. Backend
-
 ```bash
-cd backend
-pip install -r requirements.txt
-cp ../.env.example .env  # Add your T3_API_KEY
-python main.py
-# Server starts at http://localhost:8000
+# 1. Clone and install
+git clone https://github.com/Barsit/t3-trade-agent.git
+cd t3-trade-agent
+
+# 2. Backend
+pip install -r backend/requirements.txt
+
+# 3. T3 Signer
+cd t3_signer && npm install && cd ..
+
+# 4. Configure
+cp .env.example .env
+# Edit .env and add your T3 API Key from https://www.terminal3.io/claim-page
+
+# 5. Run
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+# Open http://localhost:8000
 ```
-
-### 2. T3 Signer (optional, for real T3 integration)
-
-```bash
-cd t3_signer
-npm install
-# The backend will use mock proofs if T3 SDK is unavailable
-```
-
-### 3. Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-# Dev server at http://localhost:5173
-```
-
-### 4. Build for production
-
-```bash
-cd frontend && npm run build
-# FastAPI will serve the static files at /
-```
-
-## API Endpoints
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/categories` | GET | List product categories |
-| `/api/products` | GET | Search products |
-| `/api/agent/chat` | POST | Chat with AI Procurement Agent |
-| `/api/t3/sign` | POST | Sign data with T3 ADK |
-| `/api/inquiries` | GET | List submitted inquiries |
 
 ## Demo Flow
 
-1. Open the app and type: "Find me stainless steel pipes"
-2. The agent searches the product catalog and returns matching results
-3. Confirm your interest and provide quantity details
-4. Share your name and email when prompted
-5. The agent submits a T3-verified inquiry with on-chain proof
-6. Check `/api/inquiries` to see the verified record
+| Step | User Input | Agent Response |
+|------|-----------|---------------|
+| 1. Search | "Find me stainless steel pipes" | Shows 3 matching products with specs & pricing |
+| 2. Select | "I want the first option, 5000 units" | Confirms product + quantity, asks for identity |
+| 3. Verify | "My name is John Chen, john@example.com" | T3 ADK signs in TEE → returns DID + proof hash |
+| 4. Result | — | Shows T3 Verified badge + on-chain proof |
 
-## What Makes This Different
+## Key Features
 
-- **Verifiable Identity**: Every inquiry carries a T3 DID signature — suppliers can verify it on-chain
-- **Privacy-Preserving**: Buyer contact details are handled inside a TEE, not exposed to third parties
-- **Audit Trail**: All inquiries are logged with cryptographically signed proof hashes
-- **Natural Language Interface**: No more filling forms — just talk to the agent
+- **Verifiable Identity**: Every inquiry carries a T3 DID signature verifiable on-chain
+- **Privacy Protection**: Buyer contact info encrypted in TEE, suppliers see only verified status
+- **Audit Trail**: Signature + DID + timestamp permanently recorded on T3N blockchain
+- **Natural Language**: No forms — buyers chat naturally, the agent handles the rest
+- **Fallback Mode**: Works with mock signatures if T3 SDK is unavailable (for demo purposes)
+
+## Built for Terminal 3 Agent Dev Kit Challenge
+
+This project was built for the [T3 ADK Dev Challenge](https://dorahacks.io/hackathon/t3adkdevchallengebeta/detail) on DoraHacks.
+
+### How T3 ADK is used
+
+The T3 Agent Dev Kit is called at the critical moment — when a conversational inquiry is converted into a formal procurement request. The integration path:
+
+```
+Python FastAPI → subprocess → Node.js sign.mjs → @terminal3/t3n-sdk
+  → T3nClient.handshake()          // TEE initialization
+  → T3nClient.authenticate()       // DID-based authentication
+  → T3nClient.signData(hash)       // Sign inquiry data inside TEE
+  → Returns { did, proof_hash, tx_hash }
+```
+
+### Why Verifiable Identity Matters
+
+Without verifiable identity, an AI agent's inquiry submission is just another form post — suppliers still can't judge credibility. With T3 DID signatures, suppliers can cryptographically verify "this inquiry genuinely came from a real buyer" without needing the buyer's actual email or phone — identity verification and data protection coexist.
 
 ## License
 
